@@ -1,0 +1,52 @@
+# Sami Cloud Phone — 2 asli Android phone ek server par
+# Chalane ke liye: docker compose up -d
+# Phone 1 ADB port 5555, Phone 2 ADB port 5556
+# Browser panel: http://SERVER-IP:8000  (ws-scrcpy)
+
+services:
+  phone1:
+    image: redroid/redroid:13.0.0-latest
+    container_name: sami-phone1
+    privileged: true
+    restart: unless-stopped
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./data/phone1:/data
+    command:
+      - androidboot.redroid_width=720
+      - androidboot.redroid_height=1280
+      - androidboot.redroid_dpi=320
+      - androidboot.redroid_fps=30
+      - androidboot.redroid_gpu_mode=guest
+      # Proxy IP jodna ho to neeche wali line kholo aur apna proxy daalo
+      # - androidboot.redroid_net_proxy=http://USER:PASS@PROXY-IP:PORT
+
+  phone2:
+    image: redroid/redroid:13.0.0-latest
+    container_name: sami-phone2
+    privileged: true
+    restart: unless-stopped
+    ports:
+      - "5556:5555"
+    volumes:
+      - ./data/phone2:/data
+    command:
+      - androidboot.redroid_width=720
+      - androidboot.redroid_height=1280
+      - androidboot.redroid_dpi=320
+      - androidboot.redroid_fps=30
+      - androidboot.redroid_gpu_mode=guest
+      # - androidboot.redroid_net_proxy=http://USER:PASS@PROXY-IP:PORT
+
+  # Browser me phone ki screen dikhane wala panel (ws-scrcpy)
+  panel:
+    image: scavin/ws-scrcpy:latest
+    container_name: sami-panel
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ADB_SERVER_SOCKET=tcp:host.docker.internal:5037
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
